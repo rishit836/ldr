@@ -22,16 +22,34 @@ class RelationshipLogoutView(LogoutView):
 @login_required
 def home(request: HttpRequest) -> HttpResponse:
     category = request.GET.get('category') or None
-    dashboard = QuestionService.get_dashboard_context(request.user, category=category)
+    dashboard = QuestionService.get_home_context(request.user, category=category)
     dashboard['answer_form'] = QuestionAnswerForm()
     dashboard['submission_form'] = QuestionSubmissionForm()
+    dashboard['show_answer_saved_popup'] = request.session.pop('show_answer_saved_popup', False)
+    dashboard['saved_question_text'] = request.session.pop('saved_question_text', '')
     return render(request, 'ldr_web/home.html', dashboard)
+
+
+@login_required
+def answer_history(request: HttpRequest) -> HttpResponse:
+    history = QuestionService.get_answer_history_context(
+        answer_filter=request.GET.get('filter', 'all'),
+        sort=request.GET.get('sort', 'newest'),
+        query=request.GET.get('q', '').strip(),
+    )
+    return render(request, 'ldr_web/answer_history.html', history)
+
+
+@login_required
+def manage_questions(request: HttpRequest) -> HttpResponse:
+    context = QuestionService.get_manage_questions_context(request.user)
+    return render(request, 'ldr_web/manage_questions.html', context)
 
 
 @require_POST
 @login_required
 def question_action(request: HttpRequest, question_id: int) -> HttpResponse:
-    question = get_object_or_404(Question, pk=question_id, is_active=True)
+    question = get_object_or_404(Question, pk=question_id, is_active=True, is_hidden=False)
     service = QuestionService()
     action = request.POST.get('action')
     if action == 'like':
@@ -41,10 +59,46 @@ def question_action(request: HttpRequest, question_id: int) -> HttpResponse:
         form = QuestionAnswerForm(request.POST)
         if form.is_valid():
             service.answer_question(request.user, question, form.cleaned_data['answer_text'])
+            request.session['show_answer_saved_popup'] = True
+            request.session['saved_question_text'] = question.text
             messages.success(request, 'Answer saved for both of you.')
         else:
             messages.error(request, 'Please add an answer before saving.')
     return redirect('home')
+
+
+@require_POST
+@login_required
+def manage_question_action(request: HttpRequest, question_id: int) -> HttpResponse:
+    question = get_object_or_404(Question, pk=question_id)
+    service = QuestionService()
+    action = request.POST.get('action')
+
+    if action == 'move_up':
+        service.move_question(question, 'up')
+        messages.success(request, 'Question moved up.')
+    elif action == 'move_down':
+        service.move_question(question, 'down')
+        messages.success(request, 'Question moved down.')
+    elif action == 'pin':
+        service.set_pinned_state(question, True)
+        messages.success(request, 'Question pinned.')
+    elif action == 'unpin':
+        service.set_pinned_state(question, False)
+        messages.success(request, 'Question unpinned.')
+    elif action == 'hide':
+        service.set_hidden_state(question, True)
+        messages.success(request, 'Question hidden from the homepage.')
+    elif action == 'restore':
+        service.set_hidden_state(question, False)
+        messages.success(request, 'Question restored.')
+    elif action == 'feature':
+        service.set_featured_question(question)
+        messages.success(request, 'Featured question updated.')
+    elif action == 'unfeature':
+        service.clear_featured_question(question)
+        messages.success(request, 'Featured question removed.')
+    return redirect('manage_questions')
 
 
 def submit_question(request: HttpRequest) -> HttpResponse:

@@ -4,7 +4,6 @@ from .models import QuestionCategory
 
 
 class QuestionAnswerForm(forms.Form):
-    question_id = forms.IntegerField(widget=forms.HiddenInput)
     answer_text = forms.CharField(
         label='Your answer',
         widget=forms.Textarea(attrs={'rows': 3, 'placeholder': 'Write your answer...'}),

@@ -1,0 +1,147 @@
+{% extends 'ldr_web/base.html' %}
+{% block title %}imissmybhondu | manage questions{% endblock %}
+{% block content %}
+  <section class="panel" style="margin-bottom: 18px; background: linear-gradient(170deg, #fffdfd, #fff2f8);">
+    <h1 class="section-title">🌸 Manage Questions</h1>
+    <p class="tiny" style="margin-top: 0;">Pin, feature, move, hide, and restore questions from the shared memory board.</p>
+  </section>
+
+  {% if featured_question %}
+    <section class="panel" style="margin-bottom: 18px;">
+      <h2 class="section-title">❤️ Featured Question</h2>
+      <article class="featured-card">
+        <div class="actions" style="justify-content: space-between; align-items: start;">
+          <span class="card-label">Featured now</span>
+          <span class="status-pill {{ featured_question.status_key }}">{{ featured_question.status_badge }}</span>
+        </div>
+        <h3 style="font-size: clamp(1.5rem, 3vw, 2.1rem); margin: 14px 0;">{{ featured_question.question.text }}</h3>
+        <div class="scrapbook-meta">
+          <span>priority {{ featured_question.question.priority_score }}</span>
+          <span>{{ featured_question.answer_count }} answers</span>
+        </div>
+        <div class="manage-actions" style="margin-top: 16px;">
+          <form method="post" action="{% url 'manage_question_action' featured_question.question.id %}">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="unfeature">
+            <button class="button secondary" type="submit">📌 Unfeature</button>
+          </form>
+          <form method="post" action="{% url 'manage_question_action' featured_question.question.id %}">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="hide">
+            <button class="button danger" type="submit">🙈 Hide Question</button>
+          </form>
+        </div>
+      </article>
+    </section>
+  {% endif %}
+
+  <section class="panel" style="margin-bottom: 18px;">
+    <h2 class="section-title">⭐ Pinned Questions</h2>
+    <div class="scrapbook-grid">
+      {% for item in pinned_questions %}
+        <article class="management-card">
+          <div class="actions" style="justify-content: space-between; align-items: start;">
+            <span class="card-label">⭐ Pinned</span>
+            <span class="status-pill {{ item.status_key }}">{{ item.status_badge }}</span>
+          </div>
+          <h3 class="question">{{ item.question.text }}</h3>
+          <div class="scrapbook-meta">
+            <span>priority {{ item.question.priority_score }}</span>
+            <span>{{ item.answer_count }} answers</span>
+            <span>{{ item.like_count }} hearts</span>
+          </div>
+          <div class="manage-actions" style="margin-top: 14px;">
+            <form method="post" action="{% url 'manage_question_action' item.question.id %}">{% csrf_token %}<input type="hidden" name="action" value="move_up"><button class="button secondary" type="submit">⬆ Move Up</button></form>
+            <form method="post" action="{% url 'manage_question_action' item.question.id %}">{% csrf_token %}<input type="hidden" name="action" value="move_down"><button class="button secondary" type="submit">⬇ Move Down</button></form>
+            <form method="post" action="{% url 'manage_question_action' item.question.id %}">{% csrf_token %}<input type="hidden" name="action" value="unpin"><button class="button secondary" type="submit">📌 Unpin</button></form>
+            <form method="post" action="{% url 'manage_question_action' item.question.id %}">{% csrf_token %}<input type="hidden" name="action" value="feature"><button class="button primary" type="submit">❤️ Feature</button></form>
+            <form method="post" action="{% url 'manage_question_action' item.question.id %}">{% csrf_token %}<input type="hidden" name="action" value="hide"><button class="button danger" type="submit">🙈 Hide</button></form>
+          </div>
+        </article>
+      {% empty %}
+        <article class="panel">No pinned questions yet.</article>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="panel" style="margin-bottom: 18px;">
+    <h2 class="section-title">🌸 Priority Questions</h2>
+    <div class="scrapbook-grid">
+      {% for item in priority_questions %}
+        <article class="management-card">
+          <div class="actions" style="justify-content: space-between; align-items: start;">
+            <span class="card-label">priority {{ item.question.priority_score }}</span>
+            <span class="status-pill {{ item.status_key }}">{{ item.status_badge }}</span>
+          </div>
+          <h3 class="question">{{ item.question.text }}</h3>
+          <div class="scrapbook-meta">
+            <span>{{ item.answer_count }} answers</span>
+            <span>{{ item.like_count }} hearts</span>
+          </div>
+          <div class="manage-actions" style="margin-top: 14px;">
+            <form method="post" action="{% url 'manage_question_action' item.question.id %}">{% csrf_token %}<input type="hidden" name="action" value="move_up"><button class="button secondary" type="submit">⬆ Move Up</button></form>
+            <form method="post" action="{% url 'manage_question_action' item.question.id %}">{% csrf_token %}<input type="hidden" name="action" value="move_down"><button class="button secondary" type="submit">⬇ Move Down</button></form>
+            <form method="post" action="{% url 'manage_question_action' item.question.id %}">{% csrf_token %}<input type="hidden" name="action" value="pin"><button class="button primary" type="submit">⭐ Pin</button></form>
+            <form method="post" action="{% url 'manage_question_action' item.question.id %}">{% csrf_token %}<input type="hidden" name="action" value="feature"><button class="button primary" type="submit">❤️ Feature</button></form>
+            <form method="post" action="{% url 'manage_question_action' item.question.id %}">{% csrf_token %}<input type="hidden" name="action" value="hide"><button class="button danger" type="submit">🙈 Hide</button></form>
+          </div>
+        </article>
+      {% empty %}
+        <article class="panel">No priority questions yet.</article>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="panel" style="margin-bottom: 18px;">
+    <h2 class="section-title">🌼 Remaining Questions</h2>
+    <div class="scrapbook-grid">
+      {% for item in remaining_questions %}
+        <article class="management-card">
+          <div class="actions" style="justify-content: space-between; align-items: start;">
+            <span class="card-label">priority {{ item.question.priority_score }}</span>
+            <span class="status-pill {{ item.status_key }}">{{ item.status_badge }}</span>
+          </div>
+          <h3 class="question">{{ item.question.text }}</h3>
+          <div class="scrapbook-meta">
+            <span>{{ item.answer_count }} answers</span>
+            <span>{{ item.like_count }} hearts</span>
+          </div>
+          <div class="manage-actions" style="margin-top: 14px;">
+            <form method="post" action="{% url 'manage_question_action' item.question.id %}">{% csrf_token %}<input type="hidden" name="action" value="move_up"><button class="button secondary" type="submit">⬆ Move Up</button></form>
+            <form method="post" action="{% url 'manage_question_action' item.question.id %}">{% csrf_token %}<input type="hidden" name="action" value="move_down"><button class="button secondary" type="submit">⬇ Move Down</button></form>
+            <form method="post" action="{% url 'manage_question_action' item.question.id %}">{% csrf_token %}<input type="hidden" name="action" value="pin"><button class="button primary" type="submit">⭐ Pin</button></form>
+            <form method="post" action="{% url 'manage_question_action' item.question.id %}">{% csrf_token %}<input type="hidden" name="action" value="feature"><button class="button primary" type="submit">❤️ Feature</button></form>
+            <form method="post" action="{% url 'manage_question_action' item.question.id %}">{% csrf_token %}<input type="hidden" name="action" value="hide"><button class="button danger" type="submit">🙈 Hide</button></form>
+          </div>
+        </article>
+      {% empty %}
+        <article class="panel">No remaining questions yet.</article>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2 class="section-title">🙈 Hidden Questions</h2>
+    <div class="scrapbook-grid">
+      {% for item in hidden_questions %}
+        <article class="management-card">
+          <div class="actions" style="justify-content: space-between; align-items: start;">
+            <span class="card-label">Hidden</span>
+            <span class="status-pill {{ item.status_key }}">{{ item.status_badge }}</span>
+          </div>
+          <h3 class="question">{{ item.question.text }}</h3>
+          <div class="scrapbook-meta">
+            <span>{{ item.answer_count }} answers</span>
+            <span>{{ item.question.category|title }}</span>
+          </div>
+          <div class="manage-actions" style="margin-top: 14px;">
+            <form method="post" action="{% url 'manage_question_action' item.question.id %}">{% csrf_token %}<input type="hidden" name="action" value="restore"><button class="button primary" type="submit">🔄 Restore</button></form>
+            <form method="post" action="{% url 'manage_question_action' item.question.id %}">{% csrf_token %}<input type="hidden" name="action" value="feature"><button class="button primary" type="submit">❤️ Feature</button></form>
+          </div>
+        </article>
+      {% empty %}
+        <article class="panel">No hidden questions right now.</article>
+      {% endfor %}
+    </div>
+  </section>
+{% endblock %}

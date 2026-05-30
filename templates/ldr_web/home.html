@@ -27,8 +27,8 @@
   </section>
 
   <section class="panel" style="margin-bottom: 22px; background: linear-gradient(170deg, #fffdfd, #ffeef7);">
-    <h2 style="font-family: 'Segoe Script', 'Brush Script MT', cursive; font-size: 2rem; margin-top: 0;">A little note from Clark Kent ❤️</h2>
-    <div class="card" style="border-style: dashed; border-width: 2px; transform: rotate(-0.5deg);">
+    <h2 class="section-title">A little note from Clark Kent ❤️</h2>
+    <div class="scrapbook-card" style="border-style: dashed; border-width: 2px; transform: rotate(-0.5deg);">
       <p>Ananya,</p>
       <p>I know we cannot always be together physically.</p>
       <p>But every memory, every call, every silly conversation means the world to me.</p>
@@ -45,47 +45,157 @@
   </section>
 
   <div class="grid">
-    <div>
-      <div class="panel" style="margin-bottom: 18px;">
-        <h2>Today’s Little Corner Of Us ❤️</h2>
-        <div class="card">
-          <h3>{{ daily_question.question.text }}</h3>
-          <div class="meta">
-            <span>today’s question ❤️</span>
+    <div class="stack">
+      <section class="panel">
+        <h2 class="section-title">🌷 Today's Question For Us 🌷</h2>
+        <div class="featured-card">
+          <div class="card-label">✨ Daily memory</div>
+          <h3 style="font-size: clamp(1.4rem, 3vw, 2rem); margin: 14px 0 10px;">{{ daily_question.question.text }}</h3>
+          <div class="scrapbook-meta">
             <span>{{ daily_question.question.answers.count }} little replies</span>
+            <span>{{ daily_question.question.category|title }}</span>
           </div>
         </div>
-      </div>
+      </section>
 
-      <div class="panel">
-        <h2>Things We Have Been Meaning To Ask Each Other 🌸</h2>
-        {% for item in feed_items %}
-          <article class="card">
-            <h3>{{ item.question.text }}</h3>
-            <div class="meta">
-              <span>{{ item.answer_count }} answers from us</span>
-              <span>{{ item.like_count }} little heart taps</span>
-              {% if item.is_daily %}<span>today’s question ❤️</span>{% endif %}
-              {% if item.is_answered %}<span>you already wrote back 💌</span>{% endif %}
+      {% if featured_question %}
+        <section class="panel">
+          <h2 class="section-title">❤️ Featured Question</h2>
+          <article class="featured-card">
+            <div class="actions" style="justify-content: space-between; align-items: start;">
+              <span class="card-label">Today's question for us</span>
+              <span class="status-pill {{ featured_question.status_key }}">{{ featured_question.status_badge }}</span>
             </div>
-            <form method="post" action="{% url 'question_action' item.question.id %}" class="stack" style="margin-top: 14px;">
+            <h3 style="font-size: clamp(1.5rem, 3.2vw, 2.2rem); margin: 16px 0 10px;">{{ featured_question.question.text }}</h3>
+            <div class="scrapbook-meta">
+              <span>{{ featured_question.answer_count }} answers</span>
+              <span>{{ featured_question.like_count }} hearts</span>
+              {% if featured_question.is_daily %}<span>today’s question ❤️</span>{% endif %}
+            </div>
+            <form method="post" action="{% url 'question_action' featured_question.question.id %}" class="stack" style="margin-top: 16px;">
               {% csrf_token %}
               <input type="hidden" name="action" value="answer">
-              <textarea name="answer_text" rows="3" placeholder="write your little note for us..."></textarea>
-              <div class="actions">
+              <textarea name="answer_text" rows="4" placeholder="Write your little note for us..."></textarea>
+              <div class="question-actions">
                 <button class="button primary" type="submit">save this for us 🌷</button>
               </div>
             </form>
-            <form method="post" action="{% url 'question_action' item.question.id %}" style="margin-top: 10px;">
+            <form method="post" action="{% url 'question_action' featured_question.question.id %}" style="margin-top: 10px;">
               {% csrf_token %}
               <input type="hidden" name="action" value="like">
-              <button class="pill" type="submit">{% if item.is_liked %}unlike 💔{% else %}like ❤️{% endif %}</button>
+              <button class="button secondary" type="submit">{% if featured_question.is_liked %}unlike 💔{% else %}like ❤️{% endif %}</button>
             </form>
           </article>
-        {% empty %}
-          <div class="card">No questions yet. Add one and start a new memory 🌸</div>
-        {% endfor %}
-      </div>
+        </section>
+      {% endif %}
+
+      {% if pinned_questions %}
+        <section class="panel">
+          <h2 class="section-title">⭐ Pinned Questions</h2>
+          <div class="scrapbook-grid">
+            {% for item in pinned_questions %}
+              <article class="scrapbook-card">
+                <div class="actions" style="justify-content: space-between; align-items: start;">
+                  <span class="card-label">⭐ Pinned</span>
+                  <span class="status-pill {{ item.status_key }}">{{ item.status_badge }}</span>
+                </div>
+                <h3>{{ item.question.text }}</h3>
+                <div class="scrapbook-meta">
+                  <span>{{ item.answer_count }} answers</span>
+                  <span>{{ item.like_count }} hearts</span>
+                </div>
+                <form method="post" action="{% url 'question_action' item.question.id %}" class="stack" style="margin-top: 14px;">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="answer">
+                  <textarea name="answer_text" rows="3" placeholder="Write your little note for us..."></textarea>
+                  <div class="question-actions">
+                    <button class="button primary" type="submit">save this for us 🌷</button>
+                  </div>
+                </form>
+                <form method="post" action="{% url 'question_action' item.question.id %}" style="margin-top: 10px;">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="like">
+                  <button class="button secondary" type="submit">{% if item.is_liked %}unlike 💔{% else %}like ❤️{% endif %}</button>
+                </form>
+              </article>
+            {% endfor %}
+          </div>
+        </section>
+      {% endif %}
+
+      {% if priority_questions %}
+        <section class="panel">
+          <h2 class="section-title">🌸 Priority Questions</h2>
+          <div class="scrapbook-grid">
+            {% for item in priority_questions %}
+              <article class="scrapbook-card">
+                <div class="actions" style="justify-content: space-between; align-items: start;">
+                  <span class="card-label">priority {{ item.question.priority_score }}</span>
+                  <span class="status-pill {{ item.status_key }}">{{ item.status_badge }}</span>
+                </div>
+                <h3>{{ item.question.text }}</h3>
+                <div class="scrapbook-meta">
+                  <span>{{ item.answer_count }} answers</span>
+                  <span>{{ item.like_count }} hearts</span>
+                </div>
+                <form method="post" action="{% url 'question_action' item.question.id %}" class="stack" style="margin-top: 14px;">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="answer">
+                  <textarea name="answer_text" rows="3" placeholder="Write your little note for us..."></textarea>
+                  <div class="question-actions">
+                    <button class="button primary" type="submit">save this for us 🌷</button>
+                  </div>
+                </form>
+                <form method="post" action="{% url 'question_action' item.question.id %}" style="margin-top: 10px;">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="like">
+                  <button class="button secondary" type="submit">{% if item.is_liked %}unlike 💔{% else %}like ❤️{% endif %}</button>
+                </form>
+              </article>
+            {% endfor %}
+          </div>
+        </section>
+      {% endif %}
+
+      {% if regular_questions %}
+        <section class="panel">
+          <h2 class="section-title">🌼 Regular Questions</h2>
+          <div class="scrapbook-grid">
+            {% for item in regular_questions %}
+              <article class="scrapbook-card">
+                <div class="actions" style="justify-content: space-between; align-items: start;">
+                  <span class="card-label">priority {{ item.question.priority_score }}</span>
+                  <span class="status-pill {{ item.status_key }}">{{ item.status_badge }}</span>
+                </div>
+                <h3>{{ item.question.text }}</h3>
+                <div class="scrapbook-meta">
+                  <span>{{ item.answer_count }} answers</span>
+                  <span>{{ item.like_count }} hearts</span>
+                </div>
+                <form method="post" action="{% url 'question_action' item.question.id %}" class="stack" style="margin-top: 14px;">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="answer">
+                  <textarea name="answer_text" rows="3" placeholder="Write your little note for us..."></textarea>
+                  <div class="question-actions">
+                    <button class="button primary" type="submit">save this for us 🌷</button>
+                  </div>
+                </form>
+                <form method="post" action="{% url 'question_action' item.question.id %}" style="margin-top: 10px;">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="like">
+                  <button class="button secondary" type="submit">{% if item.is_liked %}unlike 💔{% else %}like ❤️{% endif %}</button>
+                </form>
+              </article>
+            {% endfor %}
+          </div>
+        </section>
+      {% endif %}
+
+      {% if not featured_question and not pinned_questions and not priority_questions and not regular_questions %}
+        <section class="panel">
+          <div class="scrapbook-card">No questions yet. Add one and start a new memory 🌸</div>
+        </section>
+      {% endif %}
     </div>
 
     <aside class="stack">
@@ -97,7 +207,7 @@
       </section>
 
       <section class="panel">
-        <h2>New Conversations Waiting For Us</h2>
+        <h2 class="section-title">New Conversations Waiting For Us</h2>
         <form method="post" action="{% url 'submit_question' %}" class="stack">
           {% csrf_token %}
           {{ submission_form.as_p }}
@@ -106,12 +216,12 @@
       </section>
 
       <section class="panel" style="background: linear-gradient(180deg, #fff, #fff3fa);">
-        <h2 style="margin-top: 0;">Polaroid Memory Strip</h2>
-        <div class="card" style="transform: rotate(1deg);">
+        <h2 class="section-title">Polaroid Memory Strip</h2>
+        <div class="scrapbook-card" style="transform: rotate(1deg);">
           <p style="margin: 0; font-weight: 700;">“the way you laugh on call still heals everything.”</p>
           <p class="tiny" style="margin-bottom: 0;">- from our little world</p>
         </div>
-        <div class="card" style="transform: rotate(-1deg);">
+        <div class="scrapbook-card" style="transform: rotate(-1deg); margin-top: 14px;">
           <p style="margin: 0; font-weight: 700;">“distance is annoying, but us is worth it.”</p>
           <p class="tiny" style="margin-bottom: 0;">- clark & bhondu archive</p>
         </div>

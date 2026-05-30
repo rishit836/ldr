@@ -5,9 +5,9 @@ from .models import DailyQuestion, Question, QuestionAnswer, QuestionImpression,
 
 @admin.register(Question)
 class QuestionAdmin(admin.ModelAdmin):
-	list_display = ('id', 'text', 'category', 'source', 'is_active', 'created_at')
-	list_filter = ('category', 'source', 'is_active', 'created_at')
-	search_fields = ('text',)
+	list_display = ('id', 'text', 'category', 'source', 'priority_score', 'is_pinned', 'is_featured', 'is_hidden', 'is_active', 'created_at')
+	list_filter = ('category', 'source', 'is_pinned', 'is_featured', 'is_hidden', 'is_active', 'created_at')
+	search_fields = ('text', 'created_by__username')
 
 
 @admin.register(QuestionLike)
@@ -18,7 +18,7 @@ class QuestionLikeAdmin(admin.ModelAdmin):
 
 @admin.register(QuestionAnswer)
 class QuestionAnswerAdmin(admin.ModelAdmin):
-	list_display = ('id', 'user', 'question', 'created_at')
+	list_display = ('id', 'user', 'question', 'created_at', 'updated_at')
 	search_fields = ('user__username', 'question__text', 'answer_text')
 
 

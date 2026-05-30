@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from django.core.management.base import BaseCommand
+from django.db.models import Max
 
 from ldr_web.models import Question, QuestionCategory, QuestionSource
 from ldr_web.services.question_service import QuestionService
@@ -15,16 +16,20 @@ class Command(BaseCommand):
         self.stdout.write(self.style.SUCCESS('Question bank seeded.'))
 
     def _seed_questions(self) -> None:
+        next_priority_score = (Question.objects.aggregate(max_score=Max('priority_score')).get('max_score') or 0) + 10
         for category, openers, contexts in self._question_blueprints():
             for opener in openers:
                 for context in contexts:
-                    Question.objects.get_or_create(
+                    question, created = Question.objects.get_or_create(
                         text=f'{opener} {context}?',
                         defaults={
                             'category': category,
                             'source': QuestionSource.SYSTEM,
+                            'priority_score': next_priority_score,
                         },
                     )
+                    if created:
+                        next_priority_score += 10
 
     def _question_blueprints(self):
         return [

@@ -81,11 +81,31 @@
       background: #fff; color: var(--ink); box-shadow: var(--shadow);
       transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
+    .button.secondary, .pill.secondary { background: #fff4fa; }
     .pill:hover, .button:hover {
       transform: translateY(-2px);
       box-shadow: 0 20px 40px rgba(207, 102, 154, 0.27);
     }
     .button.primary { background: linear-gradient(135deg, var(--accent), #ff9ac8); color: white; }
+    .button.danger { background: linear-gradient(135deg, #ef648a, #ff8fa7); color: white; }
+    .nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: flex-end;
+      align-items: center;
+    }
+    .nav-link {
+      text-decoration: none;
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.82);
+      border: 1px solid rgba(255, 190, 219, 0.8);
+      border-radius: 999px;
+      padding: 9px 14px;
+      box-shadow: 0 8px 20px rgba(214, 124, 165, 0.12);
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+    .nav-link:hover { transform: translateY(-2px); background: #fff; }
     .grid { display: grid; grid-template-columns: 1.3fr 0.7fr; gap: 20px; }
     .panel {
       background: var(--panel); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.75);
@@ -133,8 +153,107 @@
     .message { padding: 12px 14px; border-radius: 16px; margin-bottom: 12px; }
     .message.success { background: #eafbea; }
     .message.error { background: #ffe9ef; }
+    .message.info { background: #eef5ff; }
     .actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
     .tiny { font-size: 0.88rem; color: var(--muted); }
+    .section-title {
+      margin: 0 0 12px;
+      font-family: 'Segoe Script', 'Brush Script MT', cursive;
+      font-size: clamp(1.6rem, 3vw, 2.4rem);
+    }
+    .scrapbook-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+    }
+    .scrapbook-card, .answer-card, .management-card, .featured-card {
+      position: relative;
+      border-radius: 26px;
+      background: rgba(255, 255, 255, 0.95);
+      border: 1px solid rgba(255, 183, 214, 0.6);
+      box-shadow: 0 16px 34px rgba(210, 116, 160, 0.12);
+      overflow: hidden;
+    }
+    .scrapbook-card::after, .answer-card::after, .management-card::after {
+      content: '';
+      position: absolute;
+      inset: auto -10px -10px auto;
+      width: 90px;
+      height: 90px;
+      background: radial-gradient(circle, rgba(255, 191, 222, 0.24), transparent 70%);
+      pointer-events: none;
+    }
+    .scrapbook-card { padding: 18px; transform: rotate(-0.2deg); }
+    .scrapbook-card:nth-child(3n) { transform: rotate(0.2deg); }
+    .featured-card { padding: 24px; background: linear-gradient(180deg, #fff, #fff1f8); }
+    .card-label, .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: 999px;
+      padding: 7px 11px;
+      background: #ffe6f1;
+      color: #7d3055;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+    .status-pill.unanswered { background: #f4edf4; color: #6e6172; }
+    .status-pill.ananya { background: #fff0f5; color: #b03060; }
+    .status-pill.rishit { background: #eef8ff; color: #36698a; }
+    .status-pill.both { background: #ffe8f4; color: #a63b70; }
+    .scrapbook-meta {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-top: 8px;
+    }
+    .question-actions, .manage-actions, .filter-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .filter-bar {
+      padding: 14px;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.75);
+      border: 1px solid rgba(255, 184, 214, 0.45);
+      margin-bottom: 16px;
+    }
+    .answer-card, .management-card { padding: 18px; }
+    .answer-card .question, .management-card .question { margin: 0 0 12px; font-size: 1.15rem; }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: rgba(255, 244, 249, 0.58);
+      backdrop-filter: blur(8px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      z-index: 40;
+    }
+    .modal-backdrop[data-open='true'] { opacity: 1; pointer-events: auto; }
+    .modal-card {
+      width: min(560px, 100%);
+      background: linear-gradient(180deg, #fff, #fff4f9);
+      border-radius: 30px;
+      padding: 28px;
+      box-shadow: 0 26px 70px rgba(204, 109, 154, 0.28);
+      border: 1px solid rgba(255, 193, 220, 0.8);
+      text-align: center;
+      transform: translateY(18px) scale(0.98);
+      animation: modal-rise 0.35s ease forwards;
+    }
+    .modal-flowers { font-size: 1.5rem; letter-spacing: 0.2em; margin-bottom: 10px; }
+    .modal-heart { font-size: 2.2rem; margin-bottom: 10px; animation: pop 2.8s ease-in-out infinite; }
+    .modal-card h2 { margin: 0 0 10px; font-size: clamp(1.8rem, 4vw, 2.5rem); }
+    .modal-card p { margin: 0 auto 18px; max-width: 42ch; color: var(--muted); line-height: 1.6; }
+    .modal-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; }
     .footer {
       margin-top: 28px;
       border-radius: 24px;
@@ -168,11 +287,12 @@
     @keyframes pop { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-3px) scale(1.02); } }
     @keyframes float { 0%,100% { transform: translateY(0px) rotate(0deg); } 50% { transform: translateY(-12px) rotate(6deg); } }
     @keyframes sway { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(5px); } }
+    @keyframes modal-rise { from { opacity: 0; transform: translateY(24px) scale(0.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
     @keyframes drift {
       0% { transform: translateY(-14vh) rotate(0deg); }
       100% { transform: translateY(108vh) rotate(24deg); }
     }
-    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } .topbar { flex-direction: column; align-items: flex-start; } }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } .topbar { flex-direction: column; align-items: flex-start; } .nav { justify-content: flex-start; } }
   </style>
 </head>
 <body>
@@ -189,10 +309,15 @@
   <div class="wrap">
     <div class="topbar">
       <div class="brand">imissmy<span>bhondu</span><small>a tiny world for ananya</small></div>
-      <div class="actions">
+      <div class="nav">
         {% if user.is_authenticated %}
-          <a class="pill" href="{% url 'submit_question' %}">add a cute question 🌸</a>
-          <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="pill" type="submit">log out 💌</button></form>
+          <a class="nav-link" href="{% url 'home' %}">🏠 Home</a>
+          <a class="nav-link" href="{% url 'answer_history' %}">❤️ Our Answers</a>
+          <a class="nav-link" href="{% url 'manage_questions' %}">🌸 Manage Questions</a>
+          <a class="nav-link" href="{% url 'submit_question' %}">add a cute question 🌸</a>
+          <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="nav-link" type="submit">log out 💌</button></form>
+        {% else %}
+          <a class="nav-link" href="{% url 'login' %}">log in 💗</a>
         {% endif %}
       </div>
     </div>
@@ -208,5 +333,40 @@
       — Clark Kent
     </footer>
   </div>
+  {% if show_answer_saved_popup %}
+    <div class="modal-backdrop" data-answer-saved-modal data-open="true" role="dialog" aria-modal="true" aria-labelledby="answer-saved-title">
+      <div class="modal-card">
+        <div class="modal-flowers" aria-hidden="true">🌸 ✿ 🌷 ✿ 🌸</div>
+        <div class="modal-heart" aria-hidden="true">❤️</div>
+        <h2 id="answer-saved-title">🌸 Answer Saved ❤️</h2>
+        <p>Your thoughts have been added to our little collection of memories.</p>
+        {% if saved_question_text %}
+          <p class="tiny" style="margin-top: -8px;">“{{ saved_question_text }}”</p>
+        {% endif %}
+        <div class="modal-actions">
+          <button class="button secondary" type="button" data-modal-close>Continue</button>
+          <a class="button primary" href="{% url 'answer_history' %}">View Answers</a>
+        </div>
+      </div>
+    </div>
+  {% endif %}
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const modal = document.querySelector('[data-answer-saved-modal]');
+      if (!modal) {
+        return;
+      }
+      const closeModal = () => modal.removeAttribute('data-open');
+      const timer = window.setTimeout(closeModal, 4200);
+
+      modal.addEventListener('click', (event) => {
+        const target = event.target;
+        if (target === modal || target.matches('[data-modal-close]')) {
+          window.clearTimeout(timer);
+          closeModal();
+        }
+      });
+    });
+  </script>
 </body>
 </html>

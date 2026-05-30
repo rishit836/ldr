@@ -1,0 +1,49 @@
+{% extends 'ldr_web/base.html' %}
+{% block title %}imissmybhondu | our answers{% endblock %}
+{% block content %}
+  <section class="panel" style="margin-bottom: 18px;">
+    <h1 class="section-title">❤️ Our Answers</h1>
+    <p class="tiny" style="margin-top: 0;">A little diary of everything we have answered, remembered, and saved together.</p>
+
+    <form method="get" class="filter-bar">
+      <input type="text" name="q" value="{{ search_value }}" placeholder="Search by question text or answer content...">
+      <select name="filter">
+        <option value="all" {% if filter_value == 'all' %}selected{% endif %}>All Answers</option>
+        <option value="ananya" {% if filter_value == 'ananya' %}selected{% endif %}>Ananya's Answers</option>
+        <option value="rishit" {% if filter_value == 'rishit' %}selected{% endif %}>Rishit's Answers</option>
+      </select>
+      <select name="sort">
+        <option value="newest" {% if sort_value != 'oldest' %}selected{% endif %}>Newest First</option>
+        <option value="oldest" {% if sort_value == 'oldest' %}selected{% endif %}>Oldest First</option>
+      </select>
+      <button class="button primary" type="submit">Filter memories</button>
+      <a class="button secondary" href="{% url 'answer_history' %}">Reset</a>
+    </form>
+
+    <div class="badge-row" style="margin-bottom: 0;">
+      <span class="badge">all answers {{ totals.all }}</span>
+      <span class="badge">ananya {{ totals.ananya }}</span>
+      <span class="badge">rishit {{ totals.rishit }}</span>
+    </div>
+  </section>
+
+  <section class="scrapbook-grid">
+    {% for answer in answers %}
+      <article class="answer-card">
+        <div class="actions" style="justify-content: space-between; align-items: start;">
+          <span class="card-label">📔 Diary entry</span>
+          <span class="status-pill {% if answer.user.username|lower == 'ananya' %}ananya{% elif answer.user.username|lower == 'rishit' %}rishit{% endif %}">💌 {{ answer.user.username|title }}</span>
+        </div>
+        <h3 class="question">Question: “{{ answer.question.text }}”</h3>
+        <p class="tiny" style="margin-top: 0;">Answered By: {{ answer.user.username|title }}</p>
+        <div style="margin: 14px 0; line-height: 1.7; white-space: pre-wrap;">{{ answer.answer_text }}</div>
+        <div class="scrapbook-meta">
+          <span>{{ answer.created_at|date:'d F Y' }}</span>
+          <span>{{ answer.created_at|time:'g:i A' }}</span>
+        </div>
+      </article>
+    {% empty %}
+      <article class="panel">No answers match the current filter yet.</article>
+    {% endfor %}
+  </section>
+{% endblock %}
