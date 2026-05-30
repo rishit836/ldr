@@ -1,0 +1,42 @@
+{% extends 'ldr_web/base.html' %}
+{% block title %}imissmybhondu | login{% endblock %}
+{% block content %}
+  <div class="grid">
+    <section class="hero">
+      <div class="floating">🐱</div>
+      <h1>imissmybhondu 🌸</h1>
+      <p>
+        I miss you.
+      </p>
+      <p>
+        Virtual dates can be awkward sometimes, and long distance is not always easy.
+      </p>
+      <p>
+        So I made this little corner of the internet just for us.
+      </p>
+      <p>
+        A place for memories, questions, silly moments, and conversations we might otherwise never have.
+      </p>
+      <p>
+        No matter how far apart we are, we will always have our little world.
+      </p>
+      <p>
+        Login and come say hi ❤️
+      </p>
+      <div class="badge-row">
+        <span class="badge">🌸 floating flowers</span>
+        <span class="badge">💖 tiny hearts</span>
+        <span class="badge">🎀 little hello kitty energy</span>
+      </div>
+    </section>
+    <section class="panel">
+      <h2>come back to us</h2>
+      <form method="post" class="stack">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button class="button primary" type="submit">enter our world 💌</button>
+      </form>
+      <p class="tiny">imissmybhondu is waiting for you.</p>
+    </section>
+  </div>
+{% endblock %}

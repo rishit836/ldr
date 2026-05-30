@@ -1,0 +1,16 @@
+{% extends 'ldr_web/base.html' %}
+{% block title %}imissmybhondu | add a question{% endblock %}
+{% block content %}
+  <section class="panel">
+    <h1>Add something sweet for us 🌸</h1>
+    <p class="tiny">Write a question for one of our next late-night talks.</p>
+    <form method="post" class="stack">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <div class="actions">
+        <button class="button primary" type="submit">save in our scrapbook 💗</button>
+        <a class="pill" href="{% url 'home' %}">back to our little world</a>
+      </div>
+    </form>
+  </section>
+{% endblock %}

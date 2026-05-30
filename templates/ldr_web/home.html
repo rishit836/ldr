@@ -1,0 +1,121 @@
+{% extends 'ldr_web/base.html' %}
+{% block title %}imissmybhondu | home{% endblock %}
+{% block content %}
+  <section class="hero" style="margin-bottom: 16px; animation: rise 0.7s ease both;">
+    <div class="floating">🌸</div>
+    {% if user.username|lower == 'ananya' %}
+      <h1>Hi meri bhondu ❤️</h1>
+      <p>I missed you today.</p>
+      <p>I hope you are smiling right now.</p>
+      <p>Thank you for existing and making my world brighter every day.</p>
+      <p>I love you so much.</p>
+      <p>— Clark Kent</p>
+    {% elif user.username|lower == 'rishit' %}
+      <h1>Hi Clark Kent ❤️</h1>
+      <p>Your bhondu was here.</p>
+      <p>Do not forget to answer today’s question.</p>
+      <p>And yes, she still loves you.</p>
+    {% else %}
+      <h1>Hi love ❤️</h1>
+      <p>Welcome back to our tiny soft corner of the internet.</p>
+    {% endif %}
+    <div class="badge-row">
+      <span class="badge">🌷 🌸 🌹 🌺</span>
+      <span class="badge">days we showed up: {{ streak.current_streak }}</span>
+      <span class="badge">our longest love streak: {{ streak.longest_streak }}</span>
+    </div>
+  </section>
+
+  <section class="panel" style="margin-bottom: 22px; background: linear-gradient(170deg, #fffdfd, #ffeef7);">
+    <h2 style="font-family: 'Segoe Script', 'Brush Script MT', cursive; font-size: 2rem; margin-top: 0;">A little note from Clark Kent ❤️</h2>
+    <div class="card" style="border-style: dashed; border-width: 2px; transform: rotate(-0.5deg);">
+      <p>Ananya,</p>
+      <p>I know we cannot always be together physically.</p>
+      <p>But every memory, every call, every silly conversation means the world to me.</p>
+      <p>This little website exists because I love spending time with you.</p>
+      <p>I hope it becomes a place where we create hundreds of beautiful memories together.</p>
+      <p>I love you so much.</p>
+      <p>— Rishit</p>
+      <div class="badge-row">
+        <span class="badge">🌼 scrapbook mood</span>
+        <span class="badge">🎀 handmade for us</span>
+        <span class="badge">💗 forever us</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="grid">
+    <div>
+      <div class="panel" style="margin-bottom: 18px;">
+        <h2>Today’s Little Corner Of Us ❤️</h2>
+        <div class="card">
+          <h3>{{ daily_question.question.text }}</h3>
+          <div class="meta">
+            <span>today’s question ❤️</span>
+            <span>{{ daily_question.question.answers.count }} little replies</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Things We Have Been Meaning To Ask Each Other 🌸</h2>
+        {% for item in feed_items %}
+          <article class="card">
+            <h3>{{ item.question.text }}</h3>
+            <div class="meta">
+              <span>{{ item.answer_count }} answers from us</span>
+              <span>{{ item.like_count }} little heart taps</span>
+              {% if item.is_daily %}<span>today’s question ❤️</span>{% endif %}
+              {% if item.is_answered %}<span>you already wrote back 💌</span>{% endif %}
+            </div>
+            <form method="post" action="{% url 'question_action' item.question.id %}" class="stack" style="margin-top: 14px;">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="answer">
+              <textarea name="answer_text" rows="3" placeholder="write your little note for us..."></textarea>
+              <div class="actions">
+                <button class="button primary" type="submit">save this for us 🌷</button>
+              </div>
+            </form>
+            <form method="post" action="{% url 'question_action' item.question.id %}" style="margin-top: 10px;">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="like">
+              <button class="pill" type="submit">{% if item.is_liked %}unlike 💔{% else %}like ❤️{% endif %}</button>
+            </form>
+          </article>
+        {% empty %}
+          <div class="card">No questions yet. Add one and start a new memory 🌸</div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <aside class="stack">
+      <section class="panel streak">
+        <div class="tiny">Days We Have Shown Up For Each Other</div>
+        <strong>{{ streak.current_streak }}</strong>
+        <div>consecutive days of choosing us</div>
+        <p class="tiny">hello kitty badge level: {% if streak.current_streak >= 30 %}gold bow{% elif streak.current_streak >= 7 %}pink bow{% else %}tiny bow{% endif %}</p>
+      </section>
+
+      <section class="panel">
+        <h2>New Conversations Waiting For Us</h2>
+        <form method="post" action="{% url 'submit_question' %}" class="stack">
+          {% csrf_token %}
+          {{ submission_form.as_p }}
+          <button class="button primary" type="submit">add this to our scrapbook 🎀</button>
+        </form>
+      </section>
+
+      <section class="panel" style="background: linear-gradient(180deg, #fff, #fff3fa);">
+        <h2 style="margin-top: 0;">Polaroid Memory Strip</h2>
+        <div class="card" style="transform: rotate(1deg);">
+          <p style="margin: 0; font-weight: 700;">“the way you laugh on call still heals everything.”</p>
+          <p class="tiny" style="margin-bottom: 0;">- from our little world</p>
+        </div>
+        <div class="card" style="transform: rotate(-1deg);">
+          <p style="margin: 0; font-weight: 700;">“distance is annoying, but us is worth it.”</p>
+          <p class="tiny" style="margin-bottom: 0;">- clark & bhondu archive</p>
+        </div>
+      </section>
+    </aside>
+  </div>
+{% endblock %}

@@ -1,0 +1,1 @@
+web: gunicorn ldr_core.wsgi
