@@ -106,3 +106,23 @@ class DailyQuestion(models.Model):
 
 	class Meta:
 		ordering = ['-day']
+
+
+class BucketListItem(models.Model):
+	text = models.CharField(max_length=200)
+	created_by = models.ForeignKey(
+		settings.AUTH_USER_MODEL,
+		null=True,
+		blank=True,
+		on_delete=models.SET_NULL,
+		related_name='bucket_list_items',
+	)
+	is_completed = models.BooleanField(default=False, db_index=True)
+	completed_at = models.DateTimeField(null=True, blank=True)
+	created_at = models.DateTimeField(auto_now_add=True)
+
+	class Meta:
+		ordering = ['is_completed', '-created_at', '-id']
+
+	def __str__(self) -> str:
+		return self.text[:80]

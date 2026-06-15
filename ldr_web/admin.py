@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import DailyQuestion, Question, QuestionAnswer, QuestionImpression, QuestionLike
+from .models import BucketListItem, DailyQuestion, Question, QuestionAnswer, QuestionImpression, QuestionLike
 
 
 @admin.register(Question)
@@ -32,3 +32,10 @@ class QuestionImpressionAdmin(admin.ModelAdmin):
 class DailyQuestionAdmin(admin.ModelAdmin):
 	list_display = ('day', 'question', 'created_at', 'archived_at')
 	list_filter = ('day', 'created_at')
+
+
+@admin.register(BucketListItem)
+class BucketListItemAdmin(admin.ModelAdmin):
+	list_display = ('id', 'text', 'created_by', 'is_completed', 'created_at', 'completed_at')
+	list_filter = ('is_completed', 'created_at', 'completed_at')
+	search_fields = ('text', 'created_by__username')

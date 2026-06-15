@@ -3,10 +3,11 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import LoginView, LogoutView
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 from django.views.decorators.http import require_POST
 
-from .forms import QuestionAnswerForm, QuestionSubmissionForm
-from .models import Question
+from .forms import BucketListItemForm, QuestionAnswerForm, QuestionSubmissionForm
+from .models import BucketListItem, Question
 from .services.question_service import QuestionService
 
 
@@ -25,6 +26,8 @@ def home(request: HttpRequest) -> HttpResponse:
     dashboard = QuestionService.get_home_context(request.user, category=category)
     dashboard['answer_form'] = QuestionAnswerForm()
     dashboard['submission_form'] = QuestionSubmissionForm()
+    dashboard['bucket_list_form'] = BucketListItemForm()
+    dashboard['bucket_list_items'] = BucketListItem.objects.select_related('created_by').all()
     dashboard['show_answer_saved_popup'] = request.session.pop('show_answer_saved_popup', False)
     dashboard['saved_question_text'] = request.session.pop('saved_question_text', '')
     return render(request, 'ldr_web/home.html', dashboard)
@@ -99,6 +102,29 @@ def manage_question_action(request: HttpRequest, question_id: int) -> HttpRespon
         service.clear_featured_question(question)
         messages.success(request, 'Featured question removed.')
     return redirect('manage_questions')
+
+
+@require_POST
+@login_required
+def add_bucket_list_item(request: HttpRequest) -> HttpResponse:
+    form = BucketListItemForm(request.POST)
+    if form.is_valid():
+        BucketListItem.objects.create(text=form.cleaned_data['text'].strip(), created_by=request.user)
+        messages.success(request, 'Added to our bucket list.')
+    else:
+        messages.error(request, 'Please write a bucket list item first.')
+    return redirect('home')
+
+
+@require_POST
+@login_required
+def toggle_bucket_list_item(request: HttpRequest, item_id: int) -> HttpResponse:
+    item = get_object_or_404(BucketListItem, pk=item_id)
+    item.is_completed = not item.is_completed
+    item.completed_at = timezone.now() if item.is_completed else None
+    item.save(update_fields=['is_completed', 'completed_at'])
+    messages.success(request, 'Bucket list updated.')
+    return redirect('home')
 
 
 def submit_question(request: HttpRequest) -> HttpResponse:

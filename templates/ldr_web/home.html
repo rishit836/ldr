@@ -216,6 +216,41 @@
       </section>
 
       <section class="panel" style="background: linear-gradient(180deg, #fff, #fff3fa);">
+        <h2 class="section-title">Our Bucket List</h2>
+        <form method="post" action="{% url 'add_bucket_list_item' %}" class="stack">
+          {% csrf_token %}
+          {{ bucket_list_form.text }}
+          <button class="button primary" type="submit">add this for us</button>
+        </form>
+        <div class="bucket-list">
+          {% for item in bucket_list_items %}
+            <div class="bucket-item{% if item.is_completed %} completed{% endif %}">
+              <form method="post" action="{% url 'toggle_bucket_list_item' item.id %}">
+                {% csrf_token %}
+                <button class="bucket-toggle" type="submit" aria-label="{% if item.is_completed %}Mark as not done{% else %}Mark as done{% endif %}">
+                  {% if item.is_completed %}✓{% endif %}
+                </button>
+              </form>
+              <div>
+                <div class="bucket-text">{{ item.text }}</div>
+                <div class="tiny">
+                  {% if item.is_completed %}
+                    done together
+                  {% elif item.created_by %}
+                    added by {{ item.created_by.username }}
+                  {% else %}
+                    waiting for us
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+          {% empty %}
+            <div class="bucket-empty">No bucket list plans yet. Add the first one.</div>
+          {% endfor %}
+        </div>
+      </section>
+
+      <section class="panel" style="background: linear-gradient(180deg, #fff, #fff3fa);">
         <h2 class="section-title">Polaroid Memory Strip</h2>
         <div class="scrapbook-card" style="transform: rotate(1deg);">
           <p style="margin: 0; font-weight: 700;">“the way you laugh on call still heals everything.”</p>

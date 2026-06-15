@@ -18,3 +18,11 @@ class QuestionSubmissionForm(forms.Form):
         max_length=2000,
     )
     category = forms.ChoiceField(choices=QuestionCategory.choices)
+
+
+class BucketListItemForm(forms.Form):
+    text = forms.CharField(
+        label='',
+        widget=forms.TextInput(attrs={'placeholder': 'Add a thing for us to do...'}),
+        max_length=200,
+    )
